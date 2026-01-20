@@ -1,0 +1,42 @@
+{
+  "name": "euro_truck_sim_2",
+  "description": "Euro Truck Simulator 2 - long haul trucking",
+  "steering": {
+    "input_type": "angle",
+    "input_min": -45.0,
+    "input_max": 45.0,
+    "output_min": -1.0,
+    "output_max": 1.0,
+    "deadzone": 0.02,
+    "sensitivity": 0.8,
+    "invert": false
+  },
+  "throttle_brake": {
+    "accel_to_throttle_scale": 0.5,
+    "accel_to_brake_scale": 0.2,
+    "throttle_min": 0.0,
+    "throttle_max": 1.0,
+    "brake_min": 0.0,
+    "brake_max": 1.0,
+    "smoothing": 0.2
+  },
+  "output": {
+    "output_type": "uinput",
+    "device_name": "openpilot-truck",
+    "steer_axis": "ABS_X",
+    "throttle_axis": "ABS_RZ",
+    "brake_axis": "ABS_Z"
+  },
+  "capture": {
+    "capture_method": "pipewire",
+    "target_width": 1928,
+    "target_height": 1208,
+    "crop_x": 0,
+    "crop_y": 0,
+    "crop_width": 0,
+    "crop_height": 0,
+    "fps": 20
+  },
+  "control_frequency": 100,
+  "enable_dual_camera": false
+}

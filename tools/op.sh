@@ -122,23 +122,31 @@ function op_check_git() {
 
 function op_check_os() {
   echo "Checking for compatible os version..."
-  if [[ "$OSTYPE" == "linux-gnu"* ]]; then
+  if [[ "$OSTYPE" == "linux"* ]]; then
 
     if [ -f "/etc/os-release" ]; then
       source /etc/os-release
-      case "$VERSION_CODENAME" in
-        "jammy" | "kinetic" | "noble" | "focal")
-          echo -e " ↳ [${GREEN}✔${NC}] Ubuntu $VERSION_CODENAME detected."
+      case "$ID" in
+        "opensuse-tumbleweed")
+          echo -e " ↳ [${GREEN}✔${NC}] openSUSE Tumbleweed detected."
           ;;
-        * )
-          echo -e " ↳ [${RED}✗${NC}] Incompatible Ubuntu version $VERSION_CODENAME detected!"
-          loge "ERROR_INCOMPATIBLE_UBUNTU" "$VERSION_CODENAME"
-          return 1
+        *)
+          # Fall back to Ubuntu version codename check
+          case "$VERSION_CODENAME" in
+            "jammy" | "kinetic" | "noble" | "focal")
+              echo -e " ↳ [${GREEN}✔${NC}] Ubuntu $VERSION_CODENAME detected."
+              ;;
+            * )
+              echo -e " ↳ [${RED}✗${NC}] Incompatible OS version detected: $ID $VERSION_ID"
+              loge "ERROR_INCOMPATIBLE_OS" "$ID $VERSION_ID"
+              return 1
+              ;;
+          esac
           ;;
       esac
     else
-      echo -e " ↳ [${RED}✗${NC}] No /etc/os-release on your system. Make sure you're running on Ubuntu, or similar!"
-      loge "ERROR_UNKNOWN_UBUNTU"
+      echo -e " ↳ [${RED}✗${NC}] No /etc/os-release on your system. Make sure you're running on Ubuntu, openSUSE Tumbleweed, or similar!"
+      loge "ERROR_UNKNOWN_OS"
       return 1
     fi
 
@@ -216,8 +224,21 @@ function op_setup() {
 
   echo "Installing dependencies..."
   st="$(date +%s)"
-  if [[ "$OSTYPE" == "linux-gnu"* ]]; then
-    SETUP_SCRIPT="tools/ubuntu_setup.sh"
+  if [[ "$OSTYPE" == "linux"* ]]; then
+    # Check for specific Linux distributions
+    if [ -f "/etc/os-release" ]; then
+      source /etc/os-release
+      case "$ID" in
+        "opensuse-tumbleweed")
+          SETUP_SCRIPT="tools/opensuse_setup.sh"
+          ;;
+        *)
+          SETUP_SCRIPT="tools/ubuntu_setup.sh"
+          ;;
+      esac
+    else
+      SETUP_SCRIPT="tools/ubuntu_setup.sh"
+    fi
   elif [[ "$OSTYPE" == "darwin"* ]]; then
     SETUP_SCRIPT="tools/mac_setup.sh"
   fi
